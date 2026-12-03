@@ -52,6 +52,63 @@ class TestSkeleton(unittest.TestCase):
         self.assertEqual(ids, [t["task_id"] for t in tasks])
 
 
+class TestEnvironment(unittest.TestCase):
+    """Environment của A: DB deterministic, task hợp lệ, step chỉ đọc."""
+
+    def test_make_db_deterministic_and_only_schema_tables(self):
+        import hashlib
+        import sqlite3
+
+        from env.db import make_db
+
+        def digest(p):
+            con = sqlite3.connect(p)
+            try:
+                tables = sorted(r[0] for r in con.execute("SELECT name FROM sqlite_master WHERE type = 'table'"))
+                return tables, hashlib.sha256("\n".join(con.iterdump()).encode()).hexdigest()
+            finally:
+                con.close()
+
+        with tempfile.TemporaryDirectory() as d:
+            a, b, c = (make_db(s, Path(d) / f"{n}.db") for n, s in (("a", 101), ("b", 101), ("c", 202)))
+            self.assertEqual(digest(a), digest(b))
+            self.assertNotEqual(digest(a)[1], digest(c)[1])
+            self.assertEqual(digest(a)[0], ["customers", "order_items", "orders", "products"])
+
+    def test_generated_tasks_are_valid(self):
+        from env.tasks import TEMPLATES, generate_tasks, validate_task
+        tasks, _ = generate_tasks(n_per_template=1, seed=7)
+        self.assertEqual({t["template"] for t in tasks}, {tpl.name for tpl in TEMPLATES})
+        for t in tasks:
+            with self.subTest(task=t["template"]):
+                self.assertEqual(missing_keys(t, Task), [])
+                self.assertEqual(validate_task(t), (True, "ok"))
+                self.assertNotIn(t["reference_sql"], t["question"])
+
+    def test_validate_rejects_constant_and_empty(self):
+        from env.tasks import validate_task
+        base: Task = {"task_id": "x", "template": "x", "difficulty": "easy", "question": "?", "reference_sql": "",
+                      "ordered": False, "snapshot_seeds": list(SNAPSHOT_SEEDS)}
+        self.assertEqual(validate_task({**base, "reference_sql": "SELECT COUNT(*) FROM products"})[1],
+                         "same_on_all_snapshots")
+        self.assertTrue(validate_task({**base, "reference_sql": "SELECT name FROM products WHERE 0"})[1]
+                        .startswith("empty_on_snapshot"))
+        self.assertTrue(validate_task({**base, "reference_sql": "SELECT nope FROM products"})[1]
+                        .startswith("reference_error"))
+
+    def test_env_step_is_readonly_and_times_out(self):
+        from env.env import SQLEnv
+        from env.tasks import generate_tasks
+        env = SQLEnv(generate_tasks(n_per_template=1, seed=7)[0])
+        env.reset(seed=0)
+        self.assertTrue(env.step("SELECT COUNT(*) FROM customers")["ok"])
+        self.assertFalse(env.step("DELETE FROM orders")["ok"])
+        self.assertFalse(env.step("WITH RECURSIVE c(x) AS (SELECT 1 UNION ALL SELECT x + 1 FROM c) "
+                                  "SELECT COUNT(*) FROM c", timeout_s=0.3)["ok"])
+        self.assertEqual(env.step("SELECT COUNT(*) FROM orders")["rows"][0][0], 300)  # DELETE không có tác dụng
+        self.assertEqual(len(env.history), 4)
+
+
 class TestDataFilesFollowContract(unittest.TestCase):
     """Khi đã có file thật thì kiểm luôn field. Chưa có thì bỏ qua."""
 
