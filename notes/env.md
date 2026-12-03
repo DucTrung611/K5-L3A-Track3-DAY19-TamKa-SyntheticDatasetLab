@@ -21,4 +21,5 @@ A ghép phần này vào README.
 
 ## Giới hạn
 - Câu hỏi sinh theo template: ít đa dạng về cách hỏi, chỉ một schema.
-- 3 snapshot chỉ chặn hardcode; một SQL sai về logic nhưng tình cờ đúng trên cả 3 snapshot vẫn PASS.
+- 3 snapshot công khai chỉ chặn hardcode; một SQL sai logic đã từng tình cờ đúng trên cả 3 snapshot (`t0046`, Ollama).
+  Verifier v3 chấm thêm 5 snapshot ẩn (seed 404–808) do `make_db` sinh, không cần sửa environment.

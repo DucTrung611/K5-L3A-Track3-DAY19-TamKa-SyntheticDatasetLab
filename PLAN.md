@@ -289,13 +289,13 @@ git push -u origin feat/env                                # rồi mở PR vào 
 
 ## 10. Definition of done (đối chiếu RUBRIC)
 
-- [ ] **Code**: `python run_all.py --mock` chạy được trên clone sạch, không cần key; `python run_all.py --k 4` (với `.env`) sinh lại được; `python run_all.py --from-generations` chấm lại dataset từ output đã lưu mà không gọi API.
-- [ ] **Bảo mật**: `.env.example` có trong repo, `.env` không có; `git log -p | grep -i "api_key"` không ra key thật.
-- [ ] **Verifier**: chấm bằng code, có test cho từng attack, có version v1 → v2.
-- [ ] **Tự thử lừa**: `redteam_report.json` có đủ 8 mục, ghi rõ cái lọt / cái bị chặn / cách vá / đã chấm lại.
-- [ ] **Dataset**: `kept.jsonl`, `rejected_samples.jsonl` (có `reason`), `stats.json`.
-- [ ] **Số liệu**: mọi con số trong README có trong `stats.json` hoặc `redteam_report.json`; có model tag, temperature, k, ngày chạy; có kết quả audit tay x/30.
-- [ ] **README một trang** (mẫu ở mục 11), có một dòng ghi nhóm đã dùng AI coding assistant.
+- [x] **Code**: `python run_all.py --mock` chạy được trên clone sạch, không cần key; `python run_all.py --k 4` (với `.env`) sinh lại được; `python run_all.py --from-generations` chấm lại dataset từ output đã lưu mà không gọi API.
+- [x] **Bảo mật**: `.env.example` có trong repo, `.env` không có; `git log -p | grep -i "api_key"` không ra key thật.
+- [x] **Verifier**: chấm bằng code, có test cho từng attack, có version v1 → v2 → v3 (v3 thêm 5 snapshot ẩn sau audit).
+- [x] **Tự thử lừa**: `redteam_report.json` có đủ 8 mục, ghi rõ cái lọt / cái bị chặn / cách vá / đã chấm lại.
+- [x] **Dataset**: `kept.jsonl`, `rejected_samples.jsonl` (có `reason`), `stats.json`.
+- [x] **Số liệu**: mọi con số trong README có trong `stats.json`, `redteam_report.json` hoặc `audit_summary.json`; có model tag, temperature, k, ngày chạy; có kết quả audit x/30. Audit: Claude Code chấm sơ bộ, Than Duc Trung (A) xác nhận 30/30 dòng.
+- [x] **README một trang** (mẫu ở mục 11), có một dòng ghi nhóm đã dùng AI coding assistant.
 
 ---
 
