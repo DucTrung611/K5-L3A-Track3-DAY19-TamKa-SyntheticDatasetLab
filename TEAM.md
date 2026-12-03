@@ -56,7 +56,7 @@ Phần A: môi trường và bộ sinh task trong `env/`, khung dự án dùng c
 
 ### Bằng chứng
 
-- Commit `7cf3c29` (khung dự án) và `80f6ddd` (environment).
+- Commit `7cf3c29` (khung dự án), `80f6ddd` (environment), `9811c2c` (verifier v3 và công cụ audit), `4a9c011` (bố cục dữ liệu và chấm lại toàn pool), `2baf679` (README, TEAM, notes).
 - [`env/db.py`](env/db.py), [`env/tasks.py`](env/tasks.py), [`env/env.py`](env/env.py), [`run_all.py`](run_all.py), [`verifier/audit.py`](verifier/audit.py)
 - [Audit](data/audit.jsonl), [tóm tắt audit](dataset/audit_summary.json), [ghi chú environment](notes/env.md)
 - Kiểm tra: chạy `python -m unittest tests.test_smoke -v` và `python run_all.py --from-generations`.
