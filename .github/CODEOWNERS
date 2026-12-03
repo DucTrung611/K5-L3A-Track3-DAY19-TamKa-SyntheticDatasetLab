@@ -1,0 +1,24 @@
+# Ai sở hữu file nào (PLAN.md mục 2). PR chạm vào file của người khác sẽ tự nhờ người đó review.
+
+# Dùng chung: FROZEN, sửa phải cả nhóm duyệt
+/common/              @DucTrung611 @gitchung-mmm @tuanhieu1162004-hub
+/PLAN.md              @DucTrung611 @gitchung-mmm @tuanhieu1162004-hub
+
+# A · environment + task + tích hợp
+/env/                 @DucTrung611
+/run_all.py           @DucTrung611
+/README.md            @DucTrung611
+/tests/test_smoke.py  @DucTrung611
+
+# B · verifier + red team
+/verifier/            @gitchung-mmm
+/tests/test_verifier.py @gitchung-mmm
+/notes/verifier.md    @gitchung-mmm
+
+# C · model + sinh + dataset
+/gen/                 @tuanhieu1162004-hub
+/tests/test_gen.py    @tuanhieu1162004-hub
+/data/                @tuanhieu1162004-hub
+/dataset/             @tuanhieu1162004-hub
+/notes/data.md        @tuanhieu1162004-hub
+/.env.example         @tuanhieu1162004-hub

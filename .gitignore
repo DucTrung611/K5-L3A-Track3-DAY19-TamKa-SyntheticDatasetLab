@@ -1,3 +1,14 @@
 .DS_Store
 __pycache__/
 .env
+.venv/
+*.pyc
+
+# snapshot SQLite sinh lại được bằng `python -m env.db`
+data/db/
+*.db
+*.db-journal
+
+# key thật: chỉ commit .env.example
+.env.*
+!.env.example

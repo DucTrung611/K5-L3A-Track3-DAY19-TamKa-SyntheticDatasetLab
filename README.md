@@ -1,36 +1,47 @@
-# LAB 19 · Dataset từ environment của bạn
+# Text-to-SQL trên DB bán hàng: environment + verifier + dataset
 
-**Dựng một environment nhỏ có verifier, rồi dùng nó để sinh và lọc một dataset của riêng bạn.**
+Nhóm: DucTrung611 · gitchung-mmm · tuanhieu1162004-hub — LAB 19 (đề bài: [LAB.md](LAB.md), cách chấm: [RUBRIC.md](RUBRIC.md), kế hoạch: [PLAN.md](PLAN.md))
 
-Đề tài, công cụ, model, ngôn ngữ, cách làm: bạn chọn. Không có starter pack, không có bước bắt buộc.
-Nhóm 1–3 người · 105 phút trong buổi · nộp 12:45–13:00.
+> **Trạng thái: đang làm.** Mọi `…` bên dưới sẽ được điền từ `dataset/stats.json` và `dataset/redteam_report.json`. Không điền số tay.
 
-![Task, environment, model, verifier, dataset; thử lừa verifier trước](assets/lab19-loop.svg)
+## Làm gì
+…
 
-## Hai phần
+## Verifier kiểm gì / không kiểm gì
+- Kiểm: …
+- Không kiểm: …
 
-1. **Environment.** Một chỗ để model làm việc, và code biết thế nào là đúng.
-   Tự hỏi: code chấm được không? Model có lúc đúng lúc sai không? Lừa được verifier không?
-2. **Dataset.** Cho model chạy trong đó nhiều lần, giữ những gì verifier chấp nhận.
+## Số liệu (từ `dataset/stats.json`, chạy ngày …)
+Provider …, model …, temperature …, k = …, N task = … (đã loại … task không hợp lệ)
+Sinh … lượt (… lỗi API, không tính vào pass rate) → PASS … (…%) → sau dedupe giữ …
+Theo độ khó: easy …/…, medium …/…, hard …/…
+Task có cả PASS và FAIL: …/… · toàn FAIL: … · toàn PASS: …
+Lý do FAIL: …
+Audit tay: đồng ý với verifier …/30, ca lệch: …
 
-![Nhiều lượt chạy qua verifier; giữ một phần, phần bị loại có lý do](assets/lab19-funnel.svg)
+## Đã thử lừa verifier
+…
 
-### Vì sao chọn độ khó ở giữa
+## Còn thiếu / giới hạn
+…
 
-Task mà model luôn đúng hoặc luôn sai cho cùng một kết quả ở mọi lượt, nên verifier không phân biệt được gì.
-Hình dưới tính tỉ lệ task có cả PASS lẫn FAIL theo pass rate *p* và số lượt *k*: `1 − pᵏ − (1 − p)ᵏ`.
+## Chạy lại
+```bash
+python -m unittest discover -s tests -v   # test
+python run_all.py --mock                  # kiểm pipeline, không cần key
+python run_all.py --from-generations      # chấm lại từ output đã lưu, không gọi API
+cp .env.example .env                      # điền LLM_API_KEY, LLM_MODEL
+python run_all.py --k 4                   # sinh lại (API không deterministic: số sẽ gần giống)
+```
 
-![Tỉ lệ task có cả PASS lẫn FAIL theo pass rate và số lượt](assets/lab19-passrate.svg)
+## Cấu trúc
+| Thư mục | Nội dung |
+|---|---|
+| `common/` | đường dẫn, JSONL, `.env`, hợp đồng dữ liệu (dùng chung) |
+| `env/` | DB SQLite theo seed, task generator, prompt, `SQLEnv` |
+| `verifier/` | `verify()` + red team |
+| `gen/` | client API chuẩn OpenAI, sinh dữ liệu, lọc, thống kê |
+| `data/` | task, output thô của model, verdict |
+| `dataset/` | `kept.jsonl`, `rejected_samples.jsonl`, `stats.json`, `redteam_report.json` |
 
-## Nộp ba thứ, kể cả những gì không chạy
-
-![Ba thứ cần nộp: code, dataset, README](assets/lab19-deliverables.svg)
-
-Miễn phí, máy chấm được, đo trung thực. Không cộng điểm cho dataset lớn. Cách chấm: [RUBRIC.md](RUBRIC.md).
-
-## Guide tương tác
-
-Mở [`guide/index.html`](guide/index.html) trong trình duyệt (chạy offline): định hướng hai phần, vài trang
-"hiểu thêm" có tương tác, công cụ, cách nộp, **24 tài liệu đọc thêm** và hỏi đáp.
-
-[![Guide tương tác LAB 19](assets/guide-preview.png)](guide/index.html)
+Có dùng AI coding assistant (Claude Code) để dựng khung code; nhóm tự giải thích được verifier.

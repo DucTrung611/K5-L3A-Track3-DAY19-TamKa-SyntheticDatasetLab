@@ -1,0 +1,4 @@
+# Mọi file text lưu LF trong repo: tránh conflict giả do Windows (CRLF) và macOS (LF) trộn nhau
+* text=auto eol=lf
+*.png binary
+*.db binary
