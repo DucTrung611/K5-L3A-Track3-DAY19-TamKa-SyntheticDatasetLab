@@ -12,3 +12,7 @@ data/db/
 # key thật: chỉ commit .env.example
 .env.*
 !.env.example
+
+# output của run_all.py --mock: sinh lại được, không commit
+data/mock/
+dataset/mock/
