@@ -22,3 +22,8 @@
 /dataset/             @tuanhieu1162004-hub
 /notes/data.md        @tuanhieu1162004-hub
 /.env.example         @tuanhieu1162004-hub
+
+# task do A sinh (đặt sau /data/ để ghi đè)
+/data/tasks.jsonl         @DucTrung611
+/data/tasks_dropped.jsonl @DucTrung611
+/notes/env.md             @DucTrung611

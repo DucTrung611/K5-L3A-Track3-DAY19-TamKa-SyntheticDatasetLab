@@ -254,7 +254,7 @@ git push -u origin feat/env                                # rồi mở PR vào 
 - Nhánh riêng: `feat/env` (A), `feat/verifier` (B), `feat/pipeline` (C). Mỗi người chỉ sửa thư mục của mình (mục 2).
 - Merge vào `main` ở mỗi mốc (M1, M2, trước T+85) bằng PR nhỏ hoặc merge trực tiếp nếu nhóm đồng ý. Ai merge trước thì người sau `git fetch && git rebase origin/main`.
 - Cần sửa `common/` (vd thêm một field)? Một người làm PR riêng chỉ sửa `common/`, cả nhóm duyệt, merge ngay, hai người còn lại rebase. Không sửa `common/` lẫn trong nhánh tính năng.
-- `data/` và `dataset/` chỉ do C commit, để tránh conflict file JSONL lớn. A và B gửi file shard cho C (qua nhánh riêng hoặc chat), không commit thẳng.
+- `data/tasks.jsonl` và `data/tasks_dropped.jsonl` do A commit (B và C cần để làm việc); phần còn lại của `data/` và `dataset/` chỉ do C commit, để tránh conflict file JSONL lớn. A và B gửi file shard cho C (qua nhánh riêng hoặc chat), không commit thẳng.
 - **Không commit `.env` hay key.** Trước mỗi lần push, chạy `git status` để chắc `.env` không có trong danh sách. Nếu lỡ push key: thu hồi (revoke) key đó ngay trên trang của provider, xoá khỏi commit chưa đủ.
 - `README.md` cuối cùng chỉ do A sửa. B và C viết vào `notes/verifier.md` và `notes/data.md`.
 - Commit message ngắn, có tiền tố: `env:`, `verifier:`, `gen:`, `docs:`.

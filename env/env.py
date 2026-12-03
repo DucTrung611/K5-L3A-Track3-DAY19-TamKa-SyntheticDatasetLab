@@ -5,9 +5,13 @@ step() để dành cho bản multi-turn (model xem lỗi/kết quả rồi sửa
 """
 from __future__ import annotations
 
+import sqlite3
+import time
+
 from common.contracts import Task, Verdict
 from common.jsonl import read_jsonl
-from common.paths import TASKS
+from common.paths import TASKS, snapshot_db
+from env.db import connect_readonly
 from env.prompt import render_prompt
 
 
@@ -28,12 +32,27 @@ class SQLEnv:
         self.history = []
         return {"task": self.task, "prompt": render_prompt(self.task)}
 
-    def step(self, sql: str) -> dict:
+    def step(self, sql: str, preview_rows: int = 5, timeout_s: float = 2.0) -> dict:
         """Chạy SQL read-only trên snapshot đầu, trả vài dòng đầu hoặc lỗi (cho bản multi-turn).
 
-        TODO(A, tuỳ chọn): dùng verifier.verify.run_readonly của B, giới hạn 5 dòng.
+        Đây là quan sát cho model, KHÔNG phải verifier: chỉ chạy trên 1 snapshot, không so đáp án.
+        Ghi mọi bước vào self.history (trajectory).
         """
-        raise NotImplementedError("TODO(A, tuỳ chọn): env.env.SQLEnv.step")
+        assert self.task is not None, "gọi reset() trước"
+        con = connect_readonly(snapshot_db(self.task["snapshot_seeds"][0]))
+        deadline = time.monotonic() + timeout_s
+        con.set_progress_handler(lambda: 1 if time.monotonic() > deadline else 0, 10_000)
+        try:
+            cur = con.execute(sql)
+            rows = cur.fetchmany(preview_rows + 1)
+            obs = {"ok": True, "columns": [d[0] for d in cur.description or []],
+                   "rows": rows[:preview_rows], "truncated": len(rows) > preview_rows}
+        except sqlite3.Error as e:
+            obs = {"ok": False, "error": str(e)}
+        finally:
+            con.close()
+        self.history.append({"action": "submit_sql", "sql": sql, "observation": obs})
+        return obs
 
     def verify(self, output_text: str) -> Verdict:
         from verifier.verify import verify  # import muộn để env không phụ thuộc verifier lúc import
