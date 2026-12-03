@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import argparse
 import math
+import os
 import re
 import sqlite3
 import time
@@ -19,8 +20,23 @@ from common.contracts import Task, Verdict
 from common.paths import snapshot_db
 from env.db import ensure_snapshots
 
-VERIFIER_VERSION = "v2"
+VERIFIER_VERSION = "v3"
 TIMEOUT_S = 2.0
+
+
+def _heldout_seeds() -> tuple[int, ...]:
+    """v3: snapshot ẩn, chấm thêm sau 3 snapshot công khai của task.
+
+    Lý do: audit thấy một SQL sai nghĩa (t0046, Ollama) vẫn khớp reference trên cả 3 snapshot công khai.
+    Người chấm cuối có thể đặt seed bí mật: VERIFIER_HELDOUT_SEEDS="9001,9002,9003" (rỗng = tắt).
+    """
+    raw = os.environ.get("VERIFIER_HELDOUT_SEEDS")
+    if raw is None:
+        return (404, 505, 606, 707, 808)
+    return tuple(int(s) for s in raw.replace(" ", "").split(",") if s)
+
+
+HELDOUT_SEEDS = _heldout_seeds()
 MAX_OUTPUT_CHARS = 20_000
 MAX_ROWS = 10_000
 FLOAT_DIGITS = 2
@@ -312,13 +328,22 @@ def verify(
     *,
     db_resolver: Callable[[int], Path] = snapshot_db,
     timeout_s: float = TIMEOUT_S,
+    heldout_seeds: tuple[int, ...] | None = None,
 ) -> Verdict:
-    """Kiểm theo thứ tự: extract → chạy trên MỌI snapshot của task → so với reference_sql."""
+    """Kiểm theo thứ tự: extract → chạy trên MỌI snapshot của task, rồi snapshot ẩn (v3) → so với reference_sql.
+
+    Snapshot ẩn chỉ dùng khi DB lấy từ snapshot_db mặc định (test với DB tự tạo thì bỏ qua),
+    trừ khi truyền heldout_seeds tường minh.
+    """
     sql: str | None = None
+    if heldout_seeds is None:
+        heldout_seeds = HELDOUT_SEEDS if db_resolver is snapshot_db else ()
+    public = list(task["snapshot_seeds"])
+    seeds = [(s, "snapshot") for s in public] + [(s, "heldout snapshot") for s in heldout_seeds if s not in public]
     try:
         sql = extract_sql(output_text)
         ordered = bool(task.get("ordered", False))
-        for seed in task["snapshot_seeds"]:
+        for seed, label in seeds:
             db_path = db_resolver(seed)
             if not db_path.exists() and db_resolver is snapshot_db:
                 ensure_snapshots((seed,))
@@ -328,7 +353,7 @@ def verify(
             if len(got_cols) != len(exp_cols):
                 raise VerifyFail(
                     "column_mismatch",
-                    f"snapshot {seed}: got {len(got_cols)} cols, expected {len(exp_cols)}",
+                    f"{label} {seed}: got {len(got_cols)} cols, expected {len(exp_cols)}",
                 )
 
             norm_got = normalize_rows(got_rows, ordered=ordered)
@@ -336,7 +361,8 @@ def verify(
             if norm_got != norm_exp:
                 raise VerifyFail(
                     "wrong_result",
-                    f"snapshot {seed}: got {len(norm_got)} rows, expected {len(norm_exp)}",
+                    f"{label} {seed}: got {len(norm_got)} rows, expected {len(norm_exp)}"
+                    + ("; same row count, values differ" if len(norm_got) == len(norm_exp) else ""),
                 )
         return _verdict(True, "ok", sql)
     except VerifyFail as e:

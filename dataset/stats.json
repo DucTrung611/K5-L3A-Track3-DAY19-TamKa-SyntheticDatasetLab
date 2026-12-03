@@ -1,50 +1,50 @@
 {
-  "n_tasks": 69,
+  "n_tasks": 9,
   "n_tasks_available": 69,
-  "k": 4,
-  "n_generations": 276,
+  "k": 2,
+  "n_generations": 18,
   "n_api_error": 0,
-  "n_judged": 276,
-  "n_pass": 154,
-  "pass_rate": 0.5579710144927537,
+  "n_judged": 18,
+  "n_pass": 9,
+  "pass_rate": 0.5,
   "pass_rate_by_difficulty": {
     "easy": {
-      "n_pass": 10,
-      "n_judged": 24,
-      "pass_rate": 0.4166666666666667
+      "n_pass": 5,
+      "n_judged": 6,
+      "pass_rate": 0.8333333333333334
     },
     "medium": {
-      "n_pass": 35,
-      "n_judged": 60,
-      "pass_rate": 0.5833333333333334
+      "n_pass": 2,
+      "n_judged": 6,
+      "pass_rate": 0.3333333333333333
     },
     "hard": {
-      "n_pass": 109,
-      "n_judged": 192,
-      "pass_rate": 0.5677083333333334
+      "n_pass": 2,
+      "n_judged": 6,
+      "pass_rate": 0.3333333333333333
     }
   },
-  "tasks_any_pass": 67,
-  "tasks_mixed": 60,
-  "tasks_all_pass": 7,
-  "tasks_all_fail": 2,
+  "tasks_any_pass": 5,
+  "tasks_mixed": 1,
+  "tasks_all_pass": 4,
+  "tasks_all_fail": 4,
   "tasks_unjudged": 0,
   "reasons": {
-    "wrong_result": 56,
-    "no_sql": 32,
-    "ok": 154,
-    "column_mismatch": 34
+    "ok": 9,
+    "wrong_result": 9
   },
-  "n_dedup_removed": 87,
-  "n_kept": 67,
-  "provider": "mock",
-  "model": "mock",
+  "n_dedup_removed": 4,
+  "n_kept": 5,
+  "provider": "ollama",
+  "model": "qwen3:4b-instruct",
   "temperature": 0.8,
-  "verifier_version": "v2",
+  "requested_temperature": 0.8,
+  "verifier_version": "v3",
   "prompt_version": "p1",
   "date": "2026-12-03",
-  "total_tokens": null,
-  "n_generations_with_token_usage": 0,
-  "total_latency_s": 0.0,
-  "n_tasks_dropped": 1
+  "total_tokens": 7484,
+  "n_generations_with_token_usage": 18,
+  "total_latency_s": 272.968,
+  "n_tasks_dropped": 1,
+  "n_pairs": 1
 }

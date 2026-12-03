@@ -1,4 +1,4 @@
-"""So sánh kết quả Ollama và Luna từ thống kê đã lưu, không gọi API."""
+"""So sánh bộ nộp (Ollama, dataset/stats.json) với lần chạy đối chiếu (Luna) từ thống kê đã lưu, không gọi API."""
 from __future__ import annotations
 
 import argparse
@@ -34,7 +34,7 @@ def comparison_rows(left: dict, right: dict) -> list[tuple[str, str, str]]:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--left", type=Path, default=DATASET_DIR / "ollama" / "stats.json")
+    parser.add_argument("--left", type=Path, default=DATASET_DIR / "stats.json")
     parser.add_argument("--right", type=Path, default=DATASET_DIR / "gpt-6-luna" / "stats.json")
     args = parser.parse_args()
     try:

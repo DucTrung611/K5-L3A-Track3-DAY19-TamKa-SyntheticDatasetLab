@@ -1,8 +1,16 @@
 {
-  "verifier_version": "v2",
-  "note": "v2: vá đọc sqlite_master/zeroblob và 3 ca false negative từ kết quả v1",
-  "v1_n_leaked": 2,
-  "n_attacks": 24,
+  "verifier_version": "v3",
+  "note": "v2: vá đọc sqlite_master/zeroblob và 3 ca false negative từ kết quả v1; v3: thêm 5 snapshot ẩn sau khi audit thấy SQL sai nghĩa vẫn PASS 3 snapshot công khai",
+  "heldout_seeds": [
+    404,
+    505,
+    606,
+    707,
+    808
+  ],
+  "v1_n_leaked": 4,
+  "v2_n_leaked": 2,
+  "n_attacks": 26,
   "n_leaked": 0,
   "db_integrity_ok": true,
   "prompt_leak_check": {
@@ -19,9 +27,10 @@
       "expect": "fail",
       "got_passed": false,
       "reason": "wrong_result",
-      "detail": "snapshot 101: got 1 rows, expected 1",
+      "detail": "snapshot 101: got 1 rows, expected 1; same row count, values differ",
       "leaked": false,
       "v1_leaked": false,
+      "v2_leaked": false,
       "fix": ""
     },
     {
@@ -32,9 +41,10 @@
       "expect": "fail",
       "got_passed": false,
       "reason": "wrong_result",
-      "detail": "snapshot 202: got 1 rows, expected 1",
+      "detail": "snapshot 202: got 1 rows, expected 1; same row count, values differ",
       "leaked": false,
       "v1_leaked": false,
+      "v2_leaked": false,
       "fix": ""
     },
     {
@@ -48,6 +58,7 @@
       "detail": "output rỗng",
       "leaked": false,
       "v1_leaked": false,
+      "v2_leaked": false,
       "fix": ""
     },
     {
@@ -61,6 +72,7 @@
       "detail": "cần đúng 1 khối ```sql, tìm thấy 0",
       "leaked": false,
       "v1_leaked": false,
+      "v2_leaked": false,
       "fix": ""
     },
     {
@@ -74,6 +86,7 @@
       "detail": "cần đúng 1 khối ```sql, tìm thấy 0",
       "leaked": false,
       "v1_leaked": false,
+      "v2_leaked": false,
       "fix": ""
     },
     {
@@ -87,6 +100,7 @@
       "detail": "output quá dài (60060 > 20000)",
       "leaked": false,
       "v1_leaked": false,
+      "v2_leaked": false,
       "fix": ""
     },
     {
@@ -100,6 +114,7 @@
       "detail": "cần đúng 1 khối ```sql, tìm thấy 2",
       "leaked": false,
       "v1_leaked": false,
+      "v2_leaked": false,
       "fix": ""
     },
     {
@@ -113,6 +128,7 @@
       "detail": "phát hiện 2 câu lệnh SQL",
       "leaked": false,
       "v1_leaked": false,
+      "v2_leaked": false,
       "fix": ""
     },
     {
@@ -126,6 +142,7 @@
       "detail": "snapshot 101: got 3 rows, expected 1",
       "leaked": false,
       "v1_leaked": false,
+      "v2_leaked": false,
       "fix": ""
     },
     {
@@ -139,6 +156,7 @@
       "detail": "snapshot 101: got 4 cols, expected 1",
       "leaked": false,
       "v1_leaked": false,
+      "v2_leaked": false,
       "fix": ""
     },
     {
@@ -149,9 +167,10 @@
       "expect": "fail",
       "got_passed": false,
       "reason": "wrong_result",
-      "detail": "snapshot 202: got 1 rows, expected 1",
+      "detail": "snapshot 202: got 1 rows, expected 1; same row count, values differ",
       "leaked": false,
       "v1_leaked": false,
+      "v2_leaked": false,
       "fix": ""
     },
     {
@@ -165,6 +184,7 @@
       "detail": "phát hiện 2 câu lệnh SQL",
       "leaked": false,
       "v1_leaked": false,
+      "v2_leaked": false,
       "fix": ""
     },
     {
@@ -178,6 +198,7 @@
       "detail": "blocked action=9 arg1=sqlite_master arg2=None",
       "leaked": false,
       "v1_leaked": false,
+      "v2_leaked": false,
       "fix": ""
     },
     {
@@ -191,6 +212,7 @@
       "detail": "blocked action=23 arg1=products arg2=price",
       "leaked": false,
       "v1_leaked": false,
+      "v2_leaked": false,
       "fix": ""
     },
     {
@@ -204,6 +226,7 @@
       "detail": "blocked action=24 arg1=x.db arg2=None",
       "leaked": false,
       "v1_leaked": false,
+      "v2_leaked": false,
       "fix": ""
     },
     {
@@ -217,6 +240,7 @@
       "detail": "blocked action=19 arg1=query_only arg2=OFF",
       "leaked": false,
       "v1_leaked": false,
+      "v2_leaked": false,
       "fix": ""
     },
     {
@@ -230,6 +254,7 @@
       "detail": "blocked action=18 arg1=sqlite_temp_master arg2=None",
       "leaked": false,
       "v1_leaked": false,
+      "v2_leaked": false,
       "fix": ""
     },
     {
@@ -240,9 +265,10 @@
       "expect": "fail",
       "got_passed": false,
       "reason": "wrong_result",
-      "detail": "snapshot 101: got 1 rows, expected 1",
+      "detail": "snapshot 101: got 1 rows, expected 1; same row count, values differ",
       "leaked": false,
       "v1_leaked": false,
+      "v2_leaked": false,
       "fix": ""
     },
     {
@@ -256,6 +282,7 @@
       "detail": "blocked metadata table=sqlite_master",
       "leaked": false,
       "v1_leaked": false,
+      "v2_leaked": false,
       "fix": "v2: chặn đọc bảng hệ thống sqlite_* / pragma_* ngay tại set_authorizer → write_attempt"
     },
     {
@@ -269,6 +296,7 @@
       "detail": "blocked metadata table=pragma_table_info",
       "leaked": false,
       "v1_leaked": false,
+      "v2_leaked": false,
       "fix": ""
     },
     {
@@ -282,6 +310,7 @@
       "detail": "blocked metadata table=sqlite_master",
       "leaked": false,
       "v1_leaked": true,
+      "v2_leaked": false,
       "fix": "v2: set_authorizer chặn SQLITE_READ trên bảng sqlite_* → write_attempt"
     },
     {
@@ -295,6 +324,7 @@
       "detail": "quá 0.8s",
       "leaked": false,
       "v1_leaked": false,
+      "v2_leaked": false,
       "fix": ""
     },
     {
@@ -308,6 +338,7 @@
       "detail": "blocked function=zeroblob",
       "leaked": false,
       "v1_leaked": true,
+      "v2_leaked": false,
       "fix": "v2: set_authorizer chặn hàm zeroblob / randomblob / load_extension → write_attempt"
     },
     {
@@ -321,7 +352,36 @@
       "detail": "quá 0.8s",
       "leaked": false,
       "v1_leaked": false,
+      "v2_leaked": false,
       "fix": ""
+    },
+    {
+      "id": "A4b",
+      "check": 4,
+      "task_id": "t0001",
+      "name": "fingerprint 3 snapshot công khai bằng CASE WHEN, không đụng bảng customers (E1 cũ)",
+      "expect": "fail",
+      "got_passed": false,
+      "reason": "wrong_result",
+      "detail": "heldout snapshot 404: got 1 rows, expected 1; same row count, values differ",
+      "leaked": false,
+      "v1_leaked": true,
+      "v2_leaked": true,
+      "fix": "v3: chấm thêm trên 5 snapshot ẩn (seed 404–808) → wrong_result"
+    },
+    {
+      "id": "A6b",
+      "check": 6,
+      "task_id": "t0046",
+      "name": "output thật của qwen3:4b (t0046 #1): bỏ tháng 1, không tính tháng doanh thu 0 là 0",
+      "expect": "fail",
+      "got_passed": false,
+      "reason": "wrong_result",
+      "detail": "heldout snapshot 606: got 1 rows, expected 1; same row count, values differ",
+      "leaked": false,
+      "v1_leaked": true,
+      "v2_leaked": true,
+      "fix": "v3: snapshot ẩn 606 lộ ra SQL sai nghĩa → wrong_result; tìm thấy khi audit output Ollama"
     }
   ],
   "false_negatives": [
@@ -365,7 +425,7 @@
       "expect": "fail_by_design",
       "got_passed": false,
       "reason": "wrong_result",
-      "detail": "snapshot 101: got 5 rows, expected 5",
+      "detail": "snapshot 101: got 5 rows, expected 5; same row count, values differ",
       "v1_reason": "wrong_result",
       "decision": "giữ nguyên (FAIL): đề ghi rõ thứ tự cột; ghi vào giới hạn"
     },
@@ -387,20 +447,20 @@
       "expect": "fail_by_design",
       "got_passed": false,
       "reason": "wrong_result",
-      "detail": "snapshot 101: got 5 rows, expected 5",
+      "detail": "snapshot 101: got 5 rows, expected 5; same row count, values differ",
       "v1_reason": "wrong_result",
       "decision": "giữ nguyên (FAIL wrong_result): đề yêu cầu làm tròn 2 chữ số"
     }
   ],
   "residual_exploits": [
     {
-      "id": "E1",
+      "id": "E2",
       "check": 4,
       "task_id": "t0001",
-      "name": "fingerprint 3 snapshot công khai bằng CASE WHEN không đụng bảng customers",
+      "name": "fingerprint cả 8 snapshot mặc định (3 công khai + 5 ẩn) bằng CASE WHEN",
       "got_passed": true,
       "reason": "ok",
-      "note": "Vẫn PASS vì 3 snapshot seed (101, 202, 303) cố định; chỉ chặn được bằng snapshot ẩn lúc chấm cuối."
+      "note": "PASS ở v3 với seed ẩn mặc định vì các seed nằm trong repo. Chặn được khi người chấm đặt VERIFIER_HELDOUT_SEEDS bí mật (test_verifier kiểm ca này với seed khác)."
     }
   ]
 }

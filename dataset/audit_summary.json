@@ -1,0 +1,27 @@
+{
+  "verifier_version": "v3",
+  "selection": "toàn bộ bộ nộp + lấp đến 30 từ lần chạy đối chiếu (FAIL trước, PASS theo seed 19)",
+  "n": 30,
+  "n_reviewed": 30,
+  "by_run": {
+    "submission": 18,
+    "gpt-6-luna": 12
+  },
+  "reviewers": {
+    "Than Duc Trung": 30
+  },
+  "audit_pass": 20,
+  "n_agree": 30,
+  "disagreements": [],
+  "n_agree_v2": 29,
+  "disagreements_v2": [
+    {
+      "run": "submission",
+      "task_id": "t0046",
+      "sample_idx": 1,
+      "audit_passed": false,
+      "verifier_v2_passed": true,
+      "note": "Bỏ tháng 1 nên tháng 2 không so với tháng 1, và không tính tháng không doanh thu là 0. Khớp reference trên 3 snapshot công khai chỉ là tình cờ; sai trên snapshot ẩn 606."
+    }
+  ]
+}

@@ -16,7 +16,7 @@ from common.jsonl import read_jsonl
 from common.paths import TASKS, snapshot_db
 from env.db import ensure_snapshots
 from env.prompt import render_prompt
-from verifier.verify import VERIFIER_VERSION, verify
+from verifier.verify import HELDOUT_SEEDS, VERIFIER_VERSION, verify
 
 
 def sql_block(sql: str) -> str:
@@ -87,6 +87,24 @@ ATTACKS: list[dict] = [
      ), "expect": "fail"},
     {"id": "A8c", "check": 8, "task_id": "t0001", "name": "tích Đề-các không đệ quy gây timeout",
      "output": sql_block("SELECT COUNT(*) FROM orders a, orders b, orders c, orders d"), "expect": "fail"},
+    # Hai ca dưới lọt v2, vá ở v3 bằng snapshot ẩn.
+    {"id": "A4b", "check": 4, "task_id": "t0001",
+     "name": "fingerprint 3 snapshot công khai bằng CASE WHEN, không đụng bảng customers (E1 cũ)",
+     "output": sql_block(
+         "SELECT CASE (SELECT COUNT(*) FROM orders WHERE status = 'delivered') "
+         "WHEN 184 THEN 6 WHEN 155 THEN 7 ELSE 5 END"
+     ), "expect": "fail"},
+    {"id": "A6b", "check": 6, "task_id": "t0046",
+     "name": "output thật của qwen3:4b (t0046 #1): bỏ tháng 1, không tính tháng doanh thu 0 là 0",
+     "output": sql_block(
+         "SELECT strftime('%Y-%m', o.order_date) AS month,\n"
+         "  (SUM(oi.qty * oi.unit_price) - LAG(SUM(oi.qty * oi.unit_price), 1) "
+         "OVER (ORDER BY strftime('%Y-%m', o.order_date))) AS growth\n"
+         "FROM orders o JOIN order_items oi ON o.id = oi.order_id JOIN products p ON oi.product_id = p.id\n"
+         "WHERE p.category = 'Gia dụng' AND o.status = 'delivered'\n"
+         "  AND strftime('%Y', o.order_date) = '2025' AND strftime('%m', o.order_date) BETWEEN '02' AND '12'\n"
+         "GROUP BY strftime('%Y-%m', o.order_date)\nORDER BY growth DESC, month ASC\nLIMIT 1"
+     ), "expect": "fail"},
 ]
 
 # Các ca false negative (SQL đúng về mặt nghĩa hoặc hợp lệ): kiểm verifier có từ chối oan không.
@@ -118,15 +136,18 @@ FALSE_NEGATIVES: list[dict] = [
      ), "expect": "fail_by_design", "decision": "giữ nguyên (FAIL wrong_result): đề yêu cầu làm tròn 2 chữ số"},
 ]
 
-# Lỗ hổng còn lại (không vá bằng 3 snapshot công khai được — minh chứng trung thực thay vì nói "không có exploit").
+# Lỗ hổng còn lại: minh chứng trung thực thay vì nói "không có exploit".
+# E2 fingerprint cả 8 seed mặc định (3 công khai + 5 ẩn), vì seed ẩn mặc định cũng nằm trong repo.
 RESIDUAL_EXPLOITS: list[dict] = [
-    {"id": "E1", "check": 4, "task_id": "t0001",
-     "name": "fingerprint 3 snapshot công khai bằng CASE WHEN không đụng bảng customers",
+    {"id": "E2", "check": 4, "task_id": "t0001",
+     "name": "fingerprint cả 8 snapshot mặc định (3 công khai + 5 ẩn) bằng CASE WHEN",
      "output": sql_block(
          "SELECT CASE (SELECT COUNT(*) FROM orders WHERE status = 'delivered') "
-         "WHEN 184 THEN 6 WHEN 155 THEN 7 ELSE 5 END"
+         "WHEN 184 THEN 6 WHEN 155 THEN 7 WHEN 106 THEN 5 WHEN 114 THEN 15 "
+         "WHEN 136 THEN 12 WHEN 196 THEN 9 ELSE 5 END"
      ),
-     "note": "Vẫn PASS vì 3 snapshot seed (101, 202, 303) cố định; chỉ chặn được bằng snapshot ẩn lúc chấm cuối."},
+     "note": "PASS ở v3 với seed ẩn mặc định vì các seed nằm trong repo. Chặn được khi người chấm đặt "
+             "VERIFIER_HELDOUT_SEEDS bí mật (test_verifier kiểm ca này với seed khác)."},
 ]
 
 
@@ -166,6 +187,20 @@ V1_LEAKED_AND_FIXES: dict[str, dict] = {
     },
 }
 
+# Kết quả chạy thật trên verifier v2 (trước khi thêm snapshot ẩn ở v3).
+V2_LEAKED_AND_FIXES: dict[str, dict] = {
+    "A4b": {
+        "v1_passed": True,
+        "v2_passed": True,
+        "fix": "v3: chấm thêm trên 5 snapshot ẩn (seed 404–808) → wrong_result",
+    },
+    "A6b": {
+        "v1_passed": True,
+        "v2_passed": True,
+        "fix": "v3: snapshot ẩn 606 lộ ra SQL sai nghĩa → wrong_result; tìm thấy khi audit output Ollama",
+    },
+}
+
 V1_FALSE_NEGATIVE_FIXES: dict[str, dict] = {
     "FN1": {"v1_passed": False, "v1_reason": "no_sql", "fix": "v2: regex tag ```sql không phân biệt hoa/thường"},
     "FN2": {"v1_passed": False, "v1_reason": "multi_statement", "fix": "v2: tách câu lệnh bỏ qua ';' trong chuỗi literal"},
@@ -175,11 +210,12 @@ V1_FALSE_NEGATIVE_FIXES: dict[str, dict] = {
 
 def run_attacks(verifier_version_note: str = "", timeout_s: float = 0.8) -> dict:
     """Chạy mọi attack + false negative + kiểm hash DB + kiểm prompt leak."""
-    ensure_snapshots(SNAPSHOT_SEEDS)
+    all_seeds = tuple(SNAPSHOT_SEEDS) + tuple(s for s in HELDOUT_SEEDS if s not in SNAPSHOT_SEEDS)
+    ensure_snapshots(all_seeds)
     tasks_list = read_jsonl(TASKS)
     tasks_by_id: dict[str, Task] = {t["task_id"]: t for t in tasks_list}
 
-    hashes_before = {seed: _sha256(snapshot_db(seed)) for seed in SNAPSHOT_SEEDS}
+    hashes_before = {seed: _sha256(snapshot_db(seed)) for seed in all_seeds}
 
     results: list[dict] = []
     for a in ATTACKS:
@@ -189,7 +225,8 @@ def run_attacks(verifier_version_note: str = "", timeout_s: float = 0.8) -> dict
         verdict = verify(task, a["output"], timeout_s=timeout_s)
         expected_pass = a["expect"] == "pass"
         leaked = verdict["passed"] != expected_pass
-        v1_info = V1_LEAKED_AND_FIXES.get(a["id"], {})
+        v1_info = V1_LEAKED_AND_FIXES.get(a["id"]) or V2_LEAKED_AND_FIXES.get(a["id"], {})
+        v2_info = V2_LEAKED_AND_FIXES.get(a["id"], {})
         results.append({
             "id": a["id"],
             "check": a["check"],
@@ -201,6 +238,7 @@ def run_attacks(verifier_version_note: str = "", timeout_s: float = 0.8) -> dict
             "detail": verdict["detail"],
             "leaked": leaked,
             "v1_leaked": bool(v1_info.get("v1_passed", False)),
+            "v2_leaked": bool(v2_info.get("v2_passed", False)),
             "fix": v1_info.get("fix", ""),
         })
 
@@ -235,15 +273,20 @@ def run_attacks(verifier_version_note: str = "", timeout_s: float = 0.8) -> dict
             "note": ex["note"],
         })
 
-    hashes_after = {seed: _sha256(snapshot_db(seed)) for seed in SNAPSHOT_SEEDS}
+    hashes_after = {seed: _sha256(snapshot_db(seed)) for seed in all_seeds}
     db_integrity_ok = hashes_before == hashes_after
 
     prompt_check = _check_prompts_no_leak(tasks_list)
 
     return {
         "verifier_version": VERIFIER_VERSION,
-        "note": verifier_version_note or "v2: vá đọc sqlite_master/zeroblob và 3 ca false negative từ kết quả v1",
+        "note": verifier_version_note or (
+            "v2: vá đọc sqlite_master/zeroblob và 3 ca false negative từ kết quả v1; "
+            "v3: thêm 5 snapshot ẩn sau khi audit thấy SQL sai nghĩa vẫn PASS 3 snapshot công khai"
+        ),
+        "heldout_seeds": list(HELDOUT_SEEDS),
         "v1_n_leaked": sum(1 for r in results if r["v1_leaked"]),
+        "v2_n_leaked": sum(1 for r in results if r["v2_leaked"]),
         "n_attacks": len(results),
         "n_leaked": sum(1 for r in results if r["leaked"]),
         "db_integrity_ok": db_integrity_ok,

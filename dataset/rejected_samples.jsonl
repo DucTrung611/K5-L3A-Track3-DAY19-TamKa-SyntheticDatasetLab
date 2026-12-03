@@ -1,9 +1,3 @@
-{"task_id": "t0011", "sample_idx": 3, "reason": "column_mismatch", "detail": "snapshot 101: got 1 cols, expected 2", "output": "```sql\nSELECT 0\n```"}
-{"task_id": "t0068", "sample_idx": 3, "reason": "column_mismatch", "detail": "snapshot 101: got 1 cols, expected 2", "output": "```sql\nSELECT 0\n```"}
-{"task_id": "t0015", "sample_idx": 0, "reason": "column_mismatch", "detail": "snapshot 101: got 1 cols, expected 2", "output": "```sql\nSELECT 0\n```"}
-{"task_id": "t0024", "sample_idx": 2, "reason": "no_sql", "detail": "cần đúng 1 khối ```sql, tìm thấy 0", "output": "Tôi chưa tìm được câu truy vấn phù hợp."}
-{"task_id": "t0057", "sample_idx": 3, "reason": "no_sql", "detail": "cần đúng 1 khối ```sql, tìm thấy 0", "output": "Tôi chưa tìm được câu truy vấn phù hợp."}
-{"task_id": "t0036", "sample_idx": 3, "reason": "no_sql", "detail": "cần đúng 1 khối ```sql, tìm thấy 0", "output": "Tôi chưa tìm được câu truy vấn phù hợp."}
-{"task_id": "t0050", "sample_idx": 2, "reason": "wrong_result", "detail": "snapshot 101: got 1 rows, expected 1", "output": "```sql\nSELECT 0\n```"}
-{"task_id": "t0023", "sample_idx": 1, "reason": "wrong_result", "detail": "snapshot 101: got 1 rows, expected 1", "output": "```sql\nSELECT 0\n```"}
-{"task_id": "t0053", "sample_idx": 1, "reason": "wrong_result", "detail": "snapshot 101: got 1 rows, expected 1", "output": "```sql\nSELECT 0\n```"}
+{"task_id": "t0006", "sample_idx": 1, "reason": "wrong_result", "detail": "snapshot 101: got 1 rows, expected 1; same row count, values differ", "output": "```sql\nSELECT COUNT(*) AS số_don \nFROM orders \nWHERE status = 'cancelled' \n  AND order_date LIKE '2025-04-%' \n  OR order_date LIKE '2025-05-%' \n  OR order_date LIKE '2025-06-%';\n```"}
+{"task_id": "t0007", "sample_idx": 0, "reason": "wrong_result", "detail": "snapshot 101: got 1 rows, expected 1; same row count, values differ", "output": "```sql\nSELECT SUM(oi.qty * oi.unit_price) AS doanh_thu\nFROM orders o\nJOIN customers c ON o.customer_id = c.id\nJOIN order_items oi ON o.id = oi.order_id\nWHERE c.city = 'Cần Thơ'\n  AND o.status = 'delivered'\n  AND o.order_date LIKE '2025-07-%'\n  OR o.order_date LIKE '2025-08-%'\n  OR o.order_date LIKE '2025-09-%';\n```"}
+{"task_id": "t0021", "sample_idx": 1, "reason": "wrong_result", "detail": "snapshot 101: got 3 rows, expected 1", "output": "```sql\nSELECT COUNT(DISTINCT c.id)\nFROM customers c\nJOIN orders o ON c.id = o.customer_id\nWHERE c.city = 'Hà Nội'\n  AND o.status = 'delivered'\nGROUP BY c.id\nHAVING COUNT(o.id) >= 4;\n```"}

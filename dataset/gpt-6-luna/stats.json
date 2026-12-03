@@ -39,7 +39,7 @@
   "model": "gpt-6-luna",
   "temperature": null,
   "requested_temperature": 0.8,
-  "verifier_version": "v2",
+  "verifier_version": "v3",
   "prompt_version": "p1",
   "date": "2026-12-03",
   "total_tokens": 166012,

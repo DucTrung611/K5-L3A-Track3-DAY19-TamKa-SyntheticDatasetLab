@@ -110,7 +110,7 @@ def generate(tasks: list[Task], *, k: int, temperature: float, sleep_s: float, m
             errors += result.error is not None
             if sleep_s and completed < total:
                 time.sleep(sleep_s)
-        print(f"generate: {completed}/{total} lượt, {errors} lỗi API trong lần chạy này")
+    print(f"generate: {completed}/{total} lượt, {errors} lỗi API trong lần chạy này → {out_path}")
 
 
 def main(argv: list[str] | None = None) -> None:
