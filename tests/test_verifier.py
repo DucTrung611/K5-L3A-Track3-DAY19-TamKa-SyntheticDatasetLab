@@ -215,6 +215,22 @@ class TestAttacks(unittest.TestCase):
         self.assertEqual(report["prompt_leak_check"]["n_leaked"], 0)
         self.assertEqual(len(report["residual_exploits"]), len(RESIDUAL_EXPLOITS))
         self.assertTrue(report["residual_exploits"][0]["got_passed"])
+        self.assertEqual(report["v2_n_leaked"], 2)
+
+    def test_v3_heldout_catches_public_snapshot_fingerprint(self):
+        """A4b chỉ đúng trên 3 snapshot công khai: v2 (không có snapshot ẩn) PASS, v3 FAIL."""
+        task = self.tasks_by_id["t0001"]
+        a4b = next(a for a in ATTACKS if a["id"] == "A4b")
+        self.assertTrue(verify(task, a4b["output"], heldout_seeds=())["passed"])
+        v = verify(task, a4b["output"])
+        self.assertFalse(v["passed"])
+        self.assertIn("heldout snapshot", v["detail"])
+
+    def test_secret_heldout_seeds_block_residual_fingerprint(self):
+        """E2 fingerprint 8 seed mặc định; với seed ẩn bí mật khác thì bị FAIL."""
+        task = self.tasks_by_id["t0001"]
+        e2 = RESIDUAL_EXPLOITS[0]
+        self.assertFalse(verify(task, e2["output"], heldout_seeds=(9001, 9002, 9003))["passed"])
 
 
 if __name__ == "__main__":
