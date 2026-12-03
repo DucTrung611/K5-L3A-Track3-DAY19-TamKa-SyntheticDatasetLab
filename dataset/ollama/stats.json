@@ -1,0 +1,50 @@
+{
+  "n_tasks": 9,
+  "n_tasks_available": 69,
+  "k": 2,
+  "n_generations": 18,
+  "n_api_error": 0,
+  "n_judged": 18,
+  "n_pass": 10,
+  "pass_rate": 0.5555555555555556,
+  "pass_rate_by_difficulty": {
+    "easy": {
+      "n_pass": 5,
+      "n_judged": 6,
+      "pass_rate": 0.8333333333333334
+    },
+    "medium": {
+      "n_pass": 2,
+      "n_judged": 6,
+      "pass_rate": 0.3333333333333333
+    },
+    "hard": {
+      "n_pass": 3,
+      "n_judged": 6,
+      "pass_rate": 0.5
+    }
+  },
+  "tasks_any_pass": 6,
+  "tasks_mixed": 2,
+  "tasks_all_pass": 4,
+  "tasks_all_fail": 3,
+  "tasks_unjudged": 0,
+  "reasons": {
+    "ok": 10,
+    "wrong_result": 8
+  },
+  "n_dedup_removed": 4,
+  "n_kept": 6,
+  "provider": "ollama",
+  "model": "qwen3:4b-instruct",
+  "temperature": 0.8,
+  "requested_temperature": 0.8,
+  "verifier_version": "v2",
+  "prompt_version": "p1",
+  "date": "2026-12-03",
+  "total_tokens": 7484,
+  "n_generations_with_token_usage": 18,
+  "total_latency_s": 272.968,
+  "n_tasks_dropped": 1,
+  "n_pairs": 2
+}

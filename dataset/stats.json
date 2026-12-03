@@ -1,0 +1,50 @@
+{
+  "n_tasks": 69,
+  "n_tasks_available": 69,
+  "k": 4,
+  "n_generations": 276,
+  "n_api_error": 0,
+  "n_judged": 276,
+  "n_pass": 154,
+  "pass_rate": 0.5579710144927537,
+  "pass_rate_by_difficulty": {
+    "easy": {
+      "n_pass": 10,
+      "n_judged": 24,
+      "pass_rate": 0.4166666666666667
+    },
+    "medium": {
+      "n_pass": 35,
+      "n_judged": 60,
+      "pass_rate": 0.5833333333333334
+    },
+    "hard": {
+      "n_pass": 109,
+      "n_judged": 192,
+      "pass_rate": 0.5677083333333334
+    }
+  },
+  "tasks_any_pass": 67,
+  "tasks_mixed": 60,
+  "tasks_all_pass": 7,
+  "tasks_all_fail": 2,
+  "tasks_unjudged": 0,
+  "reasons": {
+    "wrong_result": 56,
+    "no_sql": 32,
+    "ok": 154,
+    "column_mismatch": 34
+  },
+  "n_dedup_removed": 87,
+  "n_kept": 67,
+  "provider": "mock",
+  "model": "mock",
+  "temperature": 0.8,
+  "verifier_version": "v2",
+  "prompt_version": "p1",
+  "date": "2026-12-03",
+  "total_tokens": null,
+  "n_generations_with_token_usage": 0,
+  "total_latency_s": 0.0,
+  "n_tasks_dropped": 1
+}

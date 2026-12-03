@@ -11,12 +11,30 @@ import time
 import urllib.error
 import urllib.request
 from dataclasses import dataclass
+from datetime import datetime, timezone
+from email.utils import parsedate_to_datetime
+from math import isfinite
 
 from common.config import LLMConfig, llm_config
 
 MAX_RETRIES = 5
 REQUEST_TIMEOUT_S = 60
 MAX_TOKENS = 512
+
+
+def retry_delay(retry_after: str | None, attempt: int) -> float:
+    fallback = 2 ** (attempt + 1)
+    if not retry_after:
+        return fallback
+    try:
+        delay = float(retry_after)
+    except ValueError:
+        try:
+            when = parsedate_to_datetime(retry_after)
+            delay = (when - datetime.now(timezone.utc)).total_seconds()
+        except (ValueError, TypeError, OverflowError):
+            return fallback
+    return max(0, delay) if isfinite(delay) else fallback
 
 
 @dataclass
@@ -31,18 +49,51 @@ class LLMClient:
     def __init__(self, cfg: LLMConfig):
         self.cfg = cfg
 
-    def complete(self, prompt: str, *, temperature: float, seed: int) -> Completion:
-        """POST {base_url}/chat/completions, retry 429/5xx với backoff 2s → 4s → 8s…
+    @property
+    def sends_temperature(self) -> bool:
+        return not (self.cfg.provider == "openai" and self.cfg.model == "gpt-6-luna")
 
-        TODO(C):
-        body = {"model": cfg.model, "messages": [{"role": "user", "content": prompt}],
-                "temperature": temperature, "seed": seed, "max_tokens": MAX_TOKENS}
-        header Authorization: Bearer {cfg.api_key}, Content-Type: application/json
-        - đọc choices[0].message.content và usage
-        - HTTPError 429/5xx: đọc header retry-after nếu có, sleep, thử lại tối đa MAX_RETRIES
-        - lỗi khác / hết retry: Completion(text=None, error="HTTP 429 ...") (KHÔNG chứa key)
-        """
-        raise NotImplementedError("TODO(C): gen.llm.LLMClient.complete")
+    def complete(self, prompt: str, *, temperature: float, seed: int) -> Completion:
+        """POST chat/completions, retry HTTP 429 và 5xx."""
+        body = {
+            "model": self.cfg.model,
+            "messages": [{"role": "user", "content": prompt}],
+            "seed": seed,
+        }
+        if self.sends_temperature:
+            body.update(temperature=temperature, max_tokens=MAX_TOKENS)
+        else:
+            body["max_completion_tokens"] = 1024
+        request = urllib.request.Request(
+            f"{self.cfg.base_url}/chat/completions",
+            data=json.dumps(body).encode("utf-8"),
+            headers={"Authorization": f"Bearer {self.cfg.api_key}", "Content-Type": "application/json"},
+            method="POST",
+        )
+        started = time.monotonic()
+        for attempt in range(MAX_RETRIES + 1):
+            try:
+                with urllib.request.urlopen(request, timeout=REQUEST_TIMEOUT_S) as response:
+                    payload = json.load(response)
+                content = payload["choices"][0]["message"]["content"]
+                if not isinstance(content, str):
+                    raise ValueError("missing text")
+                usage = payload.get("usage")
+                return Completion(content, None, time.monotonic() - started, usage if isinstance(usage, dict) else None)
+            except urllib.error.HTTPError as exc:
+                error = f"HTTP {exc.code}"
+                retry_after = exc.headers.get("Retry-After") if exc.headers else None
+                exc.close()
+                if attempt == MAX_RETRIES or not (exc.code == 429 or 500 <= exc.code < 600):
+                    break
+                time.sleep(retry_delay(retry_after, attempt))
+            except OSError:
+                error = "Lỗi kết nối hoặc hết thời gian chờ API"
+                break
+            except (ValueError, KeyError, IndexError, TypeError):
+                error = "Phản hồi API sai định dạng"
+                break
+        return Completion(None, error, time.monotonic() - started, None)
 
 
 class MockLLM:
@@ -54,11 +105,16 @@ class MockLLM:
         self.p_garbage = p_garbage
 
     def complete(self, prompt: str, *, temperature: float, seed: int, task: dict | None = None) -> Completion:
-        """TODO(C): rng = random.Random(seed);
-        < p_correct → ```sql {task['reference_sql']} ```;  < p_correct + p_garbage → văn xuôi;
-        còn lại → SQL sai (vd SELECT 0 hoặc bỏ điều kiện WHERE).
-        """
-        raise NotImplementedError("TODO(C): gen.llm.MockLLM.complete")
+        if task is None:
+            raise ValueError("MockLLM cần task để đọc SQL tham chiếu")
+        draw = random.Random(seed).random()
+        if draw < self.p_correct:
+            output = f"```sql\n{task['reference_sql']}\n```"
+        elif draw < self.p_correct + self.p_garbage:
+            output = "Tôi chưa tìm được câu truy vấn phù hợp."
+        else:
+            output = "```sql\nSELECT 0\n```"
+        return Completion(output, None, 0.0, None)
 
 
 def get_client(mock: bool = False) -> LLMClient | MockLLM:

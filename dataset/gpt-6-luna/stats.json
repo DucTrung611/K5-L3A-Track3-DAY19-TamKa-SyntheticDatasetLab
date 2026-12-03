@@ -1,0 +1,49 @@
+{
+  "n_tasks": 69,
+  "n_tasks_available": 69,
+  "k": 4,
+  "n_generations": 276,
+  "n_api_error": 0,
+  "n_judged": 276,
+  "n_pass": 275,
+  "pass_rate": 0.9963768115942029,
+  "pass_rate_by_difficulty": {
+    "easy": {
+      "n_pass": 24,
+      "n_judged": 24,
+      "pass_rate": 1.0
+    },
+    "medium": {
+      "n_pass": 60,
+      "n_judged": 60,
+      "pass_rate": 1.0
+    },
+    "hard": {
+      "n_pass": 191,
+      "n_judged": 192,
+      "pass_rate": 0.9947916666666666
+    }
+  },
+  "tasks_any_pass": 69,
+  "tasks_mixed": 1,
+  "tasks_all_pass": 68,
+  "tasks_all_fail": 0,
+  "tasks_unjudged": 0,
+  "reasons": {
+    "ok": 275,
+    "no_sql": 1
+  },
+  "n_dedup_removed": 102,
+  "n_kept": 173,
+  "provider": "openai",
+  "model": "gpt-6-luna",
+  "temperature": null,
+  "requested_temperature": 0.8,
+  "verifier_version": "v2",
+  "prompt_version": "p1",
+  "date": "2026-12-03",
+  "total_tokens": 166012,
+  "n_generations_with_token_usage": 276,
+  "total_latency_s": 1174.36,
+  "n_tasks_dropped": 1
+}

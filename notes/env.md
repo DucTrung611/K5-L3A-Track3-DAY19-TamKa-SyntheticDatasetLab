@@ -19,22 +19,6 @@ A ghép phần này vào README.
   (khi đó trả hằng số sẽ PASS).
 - Reference của template median và phần trăm đã đối chiếu với tính tay bằng Python trên cả 3 snapshot: khớp.
 
-## Hiệu chỉnh độ khó (pilot sơ bộ, KHÔNG phải số liệu chính thức)
-Script tạm, so kết quả đơn giản (không phải verifier của B), ngày 2026-12-03, `gpt-4o-mini` (OpenAI), temperature 0.8,
-2 task × 2 lượt mỗi template.
-
-| Lần | Bộ template | PASS |
-|---|---|---|
-| 1 | 13 template ban đầu | 46/52 (easy 12/12, medium 16/20, hard 18/20) |
-| 2 | thêm 7 template hard, dồn task về hard | 62/80 (easy 12/12, medium 16/20, hard 34/48) |
-
-- Template luôn FAIL ở pilot: `repeat_customers_city` (COUNT + GROUP BY trả nhiều dòng), `median_order_value_city`
-  (dùng `rowid` của subquery), `biggest_monthly_increase_category` (`strftime` trên `order_id`, bỏ tháng trống),
-  `never_cancelled_customers_city` (loại đơn cancelled thay vì loại khách). Đã đọc từng output: là lỗi của model, không phải đề mơ hồ.
-- Ở lần 2, với k = 2: 30 task toàn PASS, 8 toàn FAIL, chỉ 2 task vừa PASS vừa FAIL. `gpt-4o-mini` rất ổn định
-  theo từng template, nên phần lớn tín hiệu nằm ở *giữa các template* chứ không phải *giữa các lượt*.
-  → Đề xuất cho C: pilot thêm temperature 1.0 và một model nhỏ hơn, k = 4.
-
 ## Giới hạn
 - Câu hỏi sinh theo template: ít đa dạng về cách hỏi, chỉ một schema.
 - 3 snapshot chỉ chặn hardcode; một SQL sai về logic nhưng tình cờ đúng trên cả 3 snapshot vẫn PASS.
