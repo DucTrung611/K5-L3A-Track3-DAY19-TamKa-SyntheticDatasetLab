@@ -28,6 +28,7 @@ Nhóm xác nhận kết quả rà soát hỗ trợ bởi Codex trên 29 lượt 
 
 ```text
 python -X utf8 -m unittest discover -s tests -v
+python -X utf8 -m gen.compare_runs
 python -X utf8 run_all.py --mock
 python -X utf8 -m env.db
 python -X utf8 -m gen.build_dataset --generations data/ollama/generations.jsonl --verdicts data/ollama/verdicts.jsonl --output-dir dataset/ollama --pairs
